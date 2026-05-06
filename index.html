@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B7A4B">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فاتورة صيدلية ابو سوسة</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            background: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 400px;
+            margin: 0 auto 30px auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .form-container h2 {
+            text-align: center;
+            color: #0B7A4B;
+            margin-top: 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            text-align: right;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #0B7A4B;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #159F60;
+        }
+
+        #pdfBtn {
+            background: #0A2D82;
+        }
+
+        /* تصميم الفاتورة */
+        .invoice {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            text-align: center;
+            margin: 0 0 10px 0;
+            color: #0B7A4B;
+        }
+
+        .line {
+            height: 2px;
+            background: #ddd;
+            margin: 15px 0;
+        }
+
+        .details .row {
+            display: flex;
+            justify-content: space-between;
+            margin: 12px 0;
+            font-size: 16px;
+        }
+
+        .details .row span:first-child {
+            font-weight: bold;
+        }
+
+        .remaining {
+            color: #CC0000;
+            font-size: 18px !important;
+            font-weight: bold;
+            border-top: 2px dashed #ddd;
+            padding-top: 10px;
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container" id="formSection">
+        <h2>بيانات الفاتورة</h2>
+        <input type="text" id="customerName" placeholder="اسم العميل">
+        <input type="number" id="totalAmount" placeholder="المبلغ الكلي">
+        <input type="number" id="paidAmount" placeholder="المبلغ المدفوع">
+        <input type="text" id="pharmacyName" placeholder="اسم الصيدلية" value="صيدلية ابو سوسة">
+        <button onclick="generateInvoice()">إنشاء الفاتورة</button>
+        <button onclick="downloadPDF()" id="pdfBtn" style="display:none;">تحميل PDF</button>
+    </div>
+
+    <div id="invoice" class="invoice" style="display:none;">
+        <div class="header">
+            <h1 id="pharmacyNameText">صيدلية ابو سوسة</h1>
+            <div class="line"></div>
+        </div>
+        
+        <div class="details">
+            <div class="row">
+                <span>رقم الفاتورة:</span>
+                <span id="invoiceNumber"></span>
+            </div>
+            <div class="row">
+                <span>تاريخ العملية:</span>
+                <span id="invoiceDate"></span>
+            </div>
+            <div class="row">
+                <span>اسم العميل:</span>
+                <span id="customerNameText"></span>
+            </div>
+            <div class="row">
+                <span>المبلغ الكلي:</span>
+                <span id="totalAmountText"></span>
+            </div>
+            <div class="row">
+                <span>المبلغ المدفوع:</span>
+                <span id="paidAmountText"></span>
+            </div>
+            <div class="row remaining">
+                <span>المبلغ المتبقي:</span>
+                <span id="remainingAmountText"></span>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="line"></div>
+            <p>تم إنشاء الملف عبر <span id="footerPharmacy"></span></p>
+            <p id="printDate"></p>
+        </div>
+    </div>
+
+<script>
+    function generateInvoice() {
+        const customerName = document.getElementById('customerName').value;
+        const totalAmount = parseFloat(document.getElementById('totalAmount').value) || 0;
+        const paidAmount = parseFloat(document.getElementById('paidAmount').value) || 0;
+        const pharmacyName = document.getElementById('pharmacyName').value;
+        const remaining = totalAmount - paidAmount;
+
+        if (!customerName || !totalAmount) {
+            alert('دخل اسم العميل والمبلغ الكلي');
+            return;
+        }
+
+        document.getElementById('customerNameText').innerText = customerName;
+        document.getElementById('totalAmountText').innerText = totalAmount.toLocaleString('ar-SY') + ' ل.س';
+        document.getElementById('paidAmountText').innerText = paidAmount.toLocaleString('ar-SY') + ' ل.س';
+        document.getElementById('remainingAmountText').innerText = remaining.toLocaleString('ar-SY') + ' ل.س';
+        document.getElementById('pharmacyNameText').innerText = pharmacyName;
+        document.getElementById('footerPharmacy').innerText = pharmacyName;
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('ar-SY');
+        const timeStr = now.toLocaleTimeString('ar-SY');
+        document.getElementById('invoiceDate').innerText = dateStr + ' - ' + timeStr;
+        document.getElementById('invoiceNumber').innerText = now.getTime();
+        document.getElementById('printDate').innerText = dateStr + ' - ' + timeStr;
+
+        document.getElementById('invoice').style.display = 'block';
+        document.getElementById('pdfBtn').style.display = 'block';
+        document.getElementById('invoice').scrollIntoView({behavior: 'smooth'});
+    }
+
+    function downloadPDF() {
+        const element = document.getElementById('invoice');
+        const customerName = document.getElementById('customerName').value;
+        
+        // اخفاء النموذج مؤقتاً عشان ما يطلع بالـ PDF
+        document.getElementById('formSection').style.display = 'none';
+        
+        const opt = {
+            margin: 10,
+            filename: `فاتورة_${customerName}.pdf`,
+            image: { type: 'jpeg', quality: 1 },
+            html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+            jsPDF: { unit: 'mm', format: 'a5', orientation: 'portrait' }
+        };
+
+        document.getElementById('pdfBtn').innerText = 'جاري التحميل...';
+        
+        html2pdf().set(opt).from(element).save().then(function() {
+            document.getElementById('pdfBtn').innerText = 'تحميل PDF';
+            document.getElementById('formSection').style.display = 'block';
+        });
+    }
+</script>
+</body>
+</html>
